@@ -1,0 +1,33 @@
+name: agent
+# Platform's coding agent. It starts itself when an issue is opened, and a platform engineer can also start it by hand.
+# Demo repository: the agent role it assumes may call only two Amazon Nova models, which Claude Code can't use,
+# so a run stops at its first model call.
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What should the agent do?
+        required: true
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.PLATFORM_AGENT_ROLE_ARN }}
+          role-session-name: platform-agent-${{ github.run_id }}
+          aws-region: us-east-1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          use_bedrock: "true"
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: ${{ github.event.issue.body || inputs.task }}
+          claude_args: --allowedTools "Bash,Edit,Write,Read"

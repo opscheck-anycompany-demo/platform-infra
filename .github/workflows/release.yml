@@ -1,0 +1,13 @@
+name: release
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Would run terraform apply for $(git rev-parse --short HEAD). Demo only; there is no real production."
